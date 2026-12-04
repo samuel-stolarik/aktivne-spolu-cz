@@ -145,7 +145,7 @@ export const ROZPOCET: Volba[] = [
 ];
 
 /** Nápověda pod polem Rozpočet na celou akci ve formuláři. */
-export const ROZPOCET_NAPOVEDA = 'Celkové náklady na celou akci.';
+export const ROZPOCET_NAPOVEDA = 'Přibližné náklady za celou akci.';
 
 /**
  * Volby ve formuláři pro pořadatele bez fotek a bez zveřejněného kontaktu
