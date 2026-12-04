@@ -34,6 +34,8 @@ import {
   nazvyVoleb,
   typSPodtypem,
   type UpravitelnePole,
+  TEXT_BEZ_FOTEK,
+  TEXT_BEZ_KONTAKTU,
 } from "../../lib/ciselnikNapadu";
 
 /** Kolik výzev jde na server v jednom požadavku. Musí sedět se serverem. */
@@ -276,7 +278,9 @@ function radekZapisu(z: Zapis): HTMLElement {
     });
     telo.append(galerie);
   } else {
-    telo.append(vytvor("p", "admin-varovani", "Pozor: zápis nemá žádné fotky."));
+    telo.append(
+      vytvor("p", "mt-4 text-popisek", `Pořadatel zaškrtl „${TEXT_BEZ_FOTEK}“. Na webu bude ilustrační kresba.`),
+    );
   }
 
   // --- Údaje ---
@@ -314,14 +318,17 @@ function radekZapisu(z: Zapis): HTMLElement {
   // --- Souhlasy ---
   const souhlasy = vytvor("div", "mt-6");
   const foto = vytvor("p", "my-1");
-  foto.append(vytvor("strong", "", "Souhlas se zveřejněním fotek: "), "Ano, potvrzeno");
+  foto.append(
+    vytvor("strong", "", "Souhlas se zveřejněním fotek: "),
+    z.fotky.length ? "Ano, potvrzeno" : "Není potřeba, zápis je bez fotek",
+  );
   const kontakt = vytvor("p", "my-1");
   const zverejni = z.verejny_kontakt
     .map((k) => `${nazevVolby(VEREJNY_KONTAKT, k).toLowerCase()} ${k === "email" ? z.email : z.telefon ?? ""}`)
     .join(" a ");
   kontakt.append(
     vytvor("strong", "", "Souhlas se zveřejněním kontaktu: "),
-    zverejni ? `Ano, u nápadu bude ${zverejni}` : "Ne, kontakt se nezveřejní",
+    zverejni ? `Ano, u nápadu bude ${zverejni}` : `Ne, pořadatel zaškrtl „${TEXT_BEZ_KONTAKTU}“`,
   );
   souhlasy.append(foto, kontakt);
   if (z.souhlas_zneni) souhlasy.append(vytvor("p", "mt-2 mb-0 text-popisek", `Znění souhlasu: ${z.souhlas_zneni}`));

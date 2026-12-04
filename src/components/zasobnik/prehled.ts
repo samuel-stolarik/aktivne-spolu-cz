@@ -163,9 +163,6 @@ function datumCesky(iso: string | null): string {
   return `${d}. ${m}. ${r}`;
 }
 
-function nazevTypu(typ: string): string {
-  return TYPY.find((t) => t.klic === typ)?.nazev ?? typ;
-}
 
 function typSPodtypem(n: Napad): string {
   return typSPodtypemZCiselniku(n.typ, n.podtyp, n.podtyp_jine);
@@ -200,6 +197,25 @@ function spendlik(): SVGSVGElement {
   p.setAttribute("fill", "currentColor");
   svg.append(p);
   return svg;
+}
+
+/**
+ * Kresby z webu pro nápady bez fotky („Nemám žádnou fotografii“).
+ * Stejné obrázky jako v ukázce, kterou zadavatelka schválila (4. 12. 2026).
+ */
+const ILUSTRACE = [
+  "kresba-babicka-s-detmi.webp",
+  "kresba-babicka-kytice.webp",
+  "kresba-babicka-kvetina.webp",
+  "kresba-babicka-darek.webp",
+  "kresba-zaci-u-pocitace.webp",
+];
+
+/** Pro jeden nápad vždy stejná kresba (podle id), ať neskáče při načtení. */
+function ilustrace(id: string): string {
+  let h = 0;
+  for (const z of id) h = (h * 31 + z.charCodeAt(0)) >>> 0;
+  return ILUSTRACE[h % ILUSTRACE.length];
 }
 
 /** Ukázková data mají jen jména souborů z /obrazky/. */
@@ -390,18 +406,17 @@ export function spustPrehled() {
   // --- Seznam --------------------------------------------------------------
   function karta(n: Napad, naKlik?: () => void): HTMLLIElement {
     const li = vytvor("li", "z-karta");
+    const img = vytvor("img", "z-karta-foto");
     if (n.fotky[0]) {
-      const img = vytvor("img", "z-karta-foto");
       img.src = adresaFotky(n.fotky[0]);
       img.alt = `Fotografie z akce: ${n.nazev_akce}`;
-      img.loading = "lazy";
-      li.append(img);
     } else {
-      // Bez fotky blok 16 : 9 v barvách značky s názvem typu akce.
-      const z = vytvor("div", `z-karta-zastupce${n.typ === "pohyb" ? " z-karta-zastupce-tyrkys" : ""}`, nazevTypu(n.typ));
-      z.setAttribute("aria-hidden", "true");
-      li.append(z);
+      // Pořadatel fotku nemá: ilustrační kresba. Nic nesděluje, čtečka ji přeskočí.
+      img.src = adresaFotky(ilustrace(n.id));
+      img.alt = "";
     }
+    img.loading = "lazy";
+    li.append(img);
 
     const telo = vytvor("div", "z-karta-telo");
     telo.append(vytvor("h3", "", n.nazev_akce));
@@ -539,6 +554,13 @@ export function spustPrehled() {
         img.loading = "lazy";
         g.append(img);
       });
+      detail.append(g);
+    } else {
+      const g = vytvor("div", "z-galerie");
+      const img = vytvor("img");
+      img.src = adresaFotky(ilustrace(n.id));
+      img.alt = "";
+      g.append(img);
       detail.append(g);
     }
 

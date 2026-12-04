@@ -463,9 +463,12 @@ function zkontroluj(
     }
   }
 
-  const fotky = [...new Set(textovePole(v.fotky))];
-  if (fotky.length < LIMITY.fotekMin) ch.fotky = 'Přidejte prosím aspoň jednu fotku.';
-  else if (fotky.length > LIMITY.fotekMax) ch.fotky = `Vyberte prosím nejvýš ${LIMITY.fotekMax} fotek.`;
+  // „Nemám žádnou fotografii": zápis jde bez fotek, nahrané se zahodí.
+  const bezFotek = v.bez_fotek === true;
+  const fotky = bezFotek ? [] : [...new Set(textovePole(v.fotky))];
+  if (!bezFotek && fotky.length < LIMITY.fotekMin) {
+    ch.fotky = 'Přidejte prosím aspoň jednu fotku, nebo zaškrtněte, že žádnou nemáte.';
+  } else if (fotky.length > LIMITY.fotekMax) ch.fotky = `Vyberte prosím nejvýš ${LIMITY.fotekMax} fotek.`;
 
   let vzkaz: string | null = text(v.vzkaz) || null;
   if (vzkaz && delka(vzkaz) > LIMITY.vzkazMax) {
@@ -473,11 +476,13 @@ function zkontroluj(
   }
 
   const povolenyKontakt = klice(VEREJNY_KONTAKT);
-  const verejny_kontakt = [...new Set(textovePole(v.verejny_kontakt))].filter((x) =>
+  // „Nechci v zásobníku uvádět žádný kontakt": prázdný seznam.
+  const bezKontaktu = v.bez_kontaktu === true;
+  const verejny_kontakt = bezKontaktu ? [] : [...new Set(textovePole(v.verejny_kontakt))].filter((x) =>
     povolenyKontakt.has(x)
   );
-  if (!verejny_kontakt.length) {
-    ch.verejny_kontakt = 'Vyberte prosím, který kontakt můžeme u nápadu zveřejnit.';
+  if (!bezKontaktu && !verejny_kontakt.length) {
+    ch.verejny_kontakt = 'Vyberte prosím, který kontakt můžeme u nápadu zveřejnit, nebo že žádný nechcete.';
   } else if (verejny_kontakt.includes('telefon') && !telefon) {
     ch.verejny_kontakt = 'Telefon jde zveřejnit, jen když ho vyplníte výš.';
   }
@@ -485,7 +490,7 @@ function zkontroluj(
   if (v.souhlas_zpracovani !== true) {
     ch.souhlas_zpracovani = 'Bez souhlasu zápis uložit nemůžeme. Zaškrtněte ho prosím.';
   }
-  if (v.souhlas_foto !== true) {
+  if (!bezFotek && v.souhlas_foto !== true) {
     ch.souhlas_foto = 'Bez tohoto prohlášení fotky zveřejnit nemůžeme. Zaškrtněte ho prosím.';
   }
 
@@ -519,8 +524,8 @@ function zkontroluj(
       vzkaz,
       verejny_kontakt,
       souhlas_zpracovani: true,
-      souhlas_foto: true,
-      souhlas_zneni: `${SOUHLAS.zpracovani}\n${SOUHLAS.foto}`,
+      souhlas_foto: !bezFotek,
+      souhlas_zneni: bezFotek ? SOUHLAS.zpracovani : `${SOUHLAS.zpracovani}\n${SOUHLAS.foto}`,
     },
   };
 }

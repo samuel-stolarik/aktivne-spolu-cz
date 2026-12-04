@@ -37,6 +37,8 @@ import {
   POZNAMKA_JE_VEREJNA,
   ROZPOCET,
   ROZPOCET_NAPOVEDA,
+  TEXT_BEZ_FOTEK,
+  TEXT_BEZ_KONTAKTU,
   TYPY,
   VEK,
   VEK_VSECHNY,
@@ -372,6 +374,10 @@ const OBCE = [
           <label for="z-soubor" class="z-tlacitko">Vybrat fotky</label>
         </div>
         <div id="z-fotky-stav" aria-live="polite"></div>
+        <label class="z-zaskrtnuti">
+          <input type="checkbox" name="bez_fotek" />
+          <span>{TEXT_BEZ_FOTEK}</span>
+        </label>
       </div>
 
       <div class="z-pole" data-pole="souhlas_foto">
@@ -392,6 +398,10 @@ const OBCE = [
                 <span>{v.nazev}<span class="z-kontakt-hodnota" data-kontakt={v.klic}></span></span>
               </label>
             ))}
+            <label class="z-volba">
+              <input type="checkbox" name="bez_kontaktu" />
+              {TEXT_BEZ_KONTAKTU}
+            </label>
           </div>
         </fieldset>
       </div>

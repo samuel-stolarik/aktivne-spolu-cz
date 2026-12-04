@@ -208,8 +208,7 @@ export const UKAZKA_NAPADU: VerejnyNapad[] = [
       "email": null,
       "telefon": "605 222 333"
     },
-    "fotky": [
-      "kresba-babicka-darek.webp"
-    ]
+    // Ukázka nápadu bez fotky („Nemám žádnou fotografii“): web dá kresbu.
+    "fotky": []
   }
 ];

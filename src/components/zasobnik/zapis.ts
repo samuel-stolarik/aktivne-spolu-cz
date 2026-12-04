@@ -27,6 +27,8 @@ import {
   POZNAMKA_JE_VEREJNA,
   ROZPOCET,
   SOUHLAS,
+  TEXT_BEZ_FOTEK,
+  TEXT_BEZ_KONTAKTU,
   VEK,
   VEK_VSECHNY,
   VEREJNY_KONTAKT,
@@ -302,7 +304,7 @@ export function spustZapis() {
     const napad = String(predvyplneni.napad_na_aktivitu ?? "").trim();
     if (napad) {
       const p = el("z-puvodni-napad");
-      p.textContent = `Při registraci jste psali: „${napad}“`;
+      p.textContent = `Při registraci jste uvedli: „${napad}“`;
       p.hidden = false;
     }
 
@@ -310,7 +312,13 @@ export function spustZapis() {
     // pak údaje z registrace.
     const rozepsany = nactiRozepsany();
     const zaklad: Record<string, unknown> = zapis
-      ? { ...zapis, pomucky_potreba: zapis.pomucky_potreba ? "ano" : "ne" }
+      ? {
+          ...zapis,
+          pomucky_potreba: zapis.pomucky_potreba ? "ano" : "ne",
+          // Uložený zápis bez fotek / bez kontaktu = pořadatel to tak zvolil.
+          bez_fotek: Array.isArray(zapis.fotky) && zapis.fotky.length === 0,
+          bez_kontaktu: Array.isArray(zapis.verejny_kontakt) && zapis.verejny_kontakt.length === 0,
+        }
       : {
           nazev_poradatele: predvyplneni.nazev_poradatele,
           kontaktni_osoba: predvyplneni.kontaktni_osoba,
@@ -390,7 +398,7 @@ export function spustZapis() {
     for (const jmeno of ["vek", "verejny_kontakt"]) {
       if (Array.isArray(d[jmeno])) nastav(jmeno, d[jmeno]);
     }
-    for (const jmeno of ["souhlas_zpracovani", "souhlas_foto"]) {
+    for (const jmeno of ["souhlas_zpracovani", "souhlas_foto", "bez_fotek", "bez_kontaktu"]) {
       if (d[jmeno] === true) nastav(jmeno, true);
     }
     prekresliZavislosti();
@@ -424,8 +432,10 @@ export function spustZapis() {
       pomucky_jake: hodnota("pomucky_jake"),
       popis: hodnota("popis"),
       poznamka: hodnota("poznamka"),
-      fotky: fotky.map((f) => f.cesta),
-      verejny_kontakt: zaskrtnute("verejny_kontakt"),
+      bez_fotek: zaskrtnuto("bez_fotek"),
+      fotky: zaskrtnuto("bez_fotek") ? [] : fotky.map((f) => f.cesta),
+      bez_kontaktu: zaskrtnuto("bez_kontaktu"),
+      verejny_kontakt: zaskrtnuto("bez_kontaktu") ? [] : zaskrtnute("verejny_kontakt"),
       souhlas_zpracovani: zaskrtnuto("souhlas_zpracovani"),
       souhlas_foto: zaskrtnuto("souhlas_foto"),
       vzkaz: hodnota("vzkaz"),
@@ -455,6 +465,7 @@ export function spustZapis() {
       volbaTelefonu.closest("label")?.toggleAttribute("hidden", !telefon);
     }
 
+    zobrazeniFotek();
     pocitadla();
   }
 
@@ -482,6 +493,13 @@ export function spustZapis() {
   formular.addEventListener("change", (u) => {
     // „Všechny skupiny" ostatní volby zruší a naopak.
     const cil = u.target;
+    // „Nechci uvádět žádný kontakt" ruší e-mail a telefon a naopak.
+    if (cil instanceof HTMLInputElement && cil.checked && cil.name === "bez_kontaktu") {
+      formular.querySelectorAll<HTMLInputElement>('input[name="verejny_kontakt"]').forEach((v) => (v.checked = false));
+    }
+    if (cil instanceof HTMLInputElement && cil.checked && cil.name === "verejny_kontakt") {
+      nastav("bez_kontaktu", false);
+    }
     if (cil instanceof HTMLInputElement && cil.name === "vek" && cil.checked) {
       formular.querySelectorAll<HTMLInputElement>('input[name="vek"]').forEach((v) => {
         if (v !== cil && (cil.value === VEK_VSECHNY || v.value === VEK_VSECHNY)) v.checked = false;
@@ -659,11 +677,15 @@ export function spustZapis() {
       }
     }
     if (n === 7) {
-      if (nahravaSe > 0) ch.fotky = "Počkejte prosím, až se fotky nahrají.";
-      else if (fotky.length < LIMITY.fotekMin) ch.fotky = "Přidejte prosím aspoň jednu fotku z akce.";
-      if (!d.souhlas_foto) ch.souhlas_foto = "Bez souhlasu vyfocených fotky zveřejnit nemůžeme. Zaškrtněte ho prosím.";
-      if (!(d.verejny_kontakt as string[]).length) {
-        ch.verejny_kontakt = "Vyberte prosím, který kontakt můžeme u nápadu zveřejnit.";
+      if (!d.bez_fotek) {
+        if (nahravaSe > 0) ch.fotky = "Počkejte prosím, až se fotky nahrají.";
+        else if (fotky.length < LIMITY.fotekMin) {
+          ch.fotky = "Přidejte prosím aspoň jednu fotku z akce, nebo zaškrtněte, že žádnou nemáte.";
+        }
+        if (!d.souhlas_foto) ch.souhlas_foto = "Bez souhlasu vyfocených fotky zveřejnit nemůžeme. Zaškrtněte ho prosím.";
+      }
+      if (!d.bez_kontaktu && !(d.verejny_kontakt as string[]).length) {
+        ch.verejny_kontakt = "Vyberte prosím, který kontakt můžeme u nápadu zveřejnit, nebo že žádný nechcete.";
       }
       if (!d.souhlas_zpracovani) ch.souhlas_zpracovani = "Bez souhlasu zápis uložit nemůžeme. Zaškrtněte ho prosím.";
     }
@@ -721,8 +743,8 @@ export function spustZapis() {
       ],
       [POPISKY.vek, nazvyVoleb(VEK, d.vek as string[])],
       [POPISKY.zdatnost, nazvyVoleb(ZDATNOST, d.zdatnost as string[])],
-      ["Fotky", sklonuj(fotky.length, "fotka", "fotky", "fotek")],
-      ["Zveřejněný kontakt", kontakty.join(", ")],
+      ["Fotky", d.bez_fotek ? TEXT_BEZ_FOTEK : sklonuj(fotky.length, "fotka", "fotky", "fotek")],
+      ["Zveřejněný kontakt", d.bez_kontaktu ? TEXT_BEZ_KONTAKTU : kontakty.join(", ")],
       ["Souhlasy", "Ano, potvrzeno"],
     ];
 
@@ -737,7 +759,7 @@ export function spustZapis() {
     }
     misto.append(dl);
 
-    if (fotky.length) {
+    if (!d.bez_fotek && fotky.length) {
       const ul = document.createElement("ul");
       ul.className = "zp-fotky zp-fotky-shrnuti";
       fotky.forEach((f, i) => {
@@ -861,10 +883,18 @@ export function spustZapis() {
       li.append(img, smazat);
       seznamFotek.append(li);
     });
-    seznamFotek.hidden = fotky.length === 0;
     el("z-fotky-pocet").textContent =
       `Nahráno ${fotky.length} z ${LIMITY.fotekMin}–${LIMITY.fotekMax} fotek.`;
-    el("z-nahrat").hidden = fotky.length >= LIMITY.fotekMax;
+    zobrazeniFotek();
+  }
+
+  /** Co z části s fotkami je vidět. „Nemám žádnou fotografii" skryje nahrávání i souhlas vyfocených. */
+  function zobrazeniFotek() {
+    const bez = zaskrtnuto("bez_fotek");
+    seznamFotek.hidden = bez || fotky.length === 0;
+    el("z-fotky-pocet").hidden = bez;
+    el("z-nahrat").hidden = bez || fotky.length >= LIMITY.fotekMax;
+    (formular.querySelector('[data-pole="souhlas_foto"]') as HTMLElement).hidden = bez;
   }
 
   vyberSouboru.addEventListener("change", async () => {

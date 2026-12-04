@@ -65,7 +65,8 @@ export const POPISKY = {
   delka: 'Časová náročnost akce',
   pomucky: 'Pomůcky',
   misto_konani: 'Místo konání',
-  rozpocet: 'Rozpočet na celou akci',
+  // „na celou akci" je v nápovědě pod polem (Hana, 4. 12. 2026).
+  rozpocet: 'Rozpočet',
   poznamka: 'Poznámka/komentář',
 } as const;
 
@@ -145,6 +146,14 @@ export const ROZPOCET: Volba[] = [
 
 /** Nápověda pod polem Rozpočet na celou akci ve formuláři. */
 export const ROZPOCET_NAPOVEDA = 'Celkové náklady na celou akci.';
+
+/**
+ * Volby ve formuláři pro pořadatele bez fotek a bez zveřejněného kontaktu
+ * (doslova podle zadavatelky, 4. 12. 2026). Nápad bez fotky dostane na webu
+ * ilustrační kresbu.
+ */
+export const TEXT_BEZ_FOTEK = 'Nemám žádnou fotografii';
+export const TEXT_BEZ_KONTAKTU = 'Nechci v zásobníku uvádět žádný kontakt';
 
 /** Pomůcky (formulář i filtr). */
 export const POMUCKY: Volba[] = [

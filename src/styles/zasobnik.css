@@ -408,22 +408,6 @@
   background: var(--color-plocha-tyrkys);
 }
 
-.z-karta-zastupce {
-  display: flex;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  align-items: center;
-  justify-content: center;
-  background: var(--f-merunka-mlha);
-  color: var(--color-tyrkys);
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-.z-karta-zastupce-tyrkys {
-  background: var(--color-plocha-tyrkys);
-}
-
 .z-misto {
   display: flex;
   align-items: flex-start;
