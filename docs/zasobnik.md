@@ -106,6 +106,11 @@ Stav k 25. 11. 2026:
   20261120120000, 20261125120000) a funkce `zapis-napadu`,
   `verejne-napady`, `admin-obsah` nasazené 25. 11. 2026. V databázi
   zatím není žádný zápis ani výzva.
+- **Připomínky ze 4. 12. 2026** (Rozpočet, „uvedli“, Nemám žádnou fotografii,
+  Nechci v zásobníku uvádět žádný kontakt) jsou v kódu a v náhledu, ale
+  **v ostrém Supabase zatím NEJSOU**: migraci 20261204120000 a funkci
+  `zapis-napadu` je nutné nasadit PŘED nahráním webu, jinak server zápis
+  bez fotek nebo bez kontaktu odmítne.
 - **Web na hostingu ještě NENÍ**: `https://aktivne-spolu.cz/zasobnik/`
   i `/zapis/` vracejí 404, na hostingu běží starší build (index.html z 8. 9. 2026). Dřívější
   věta „naostro běží od 20. 11." neplatila. Spustí se nahráním `dist.zip`
